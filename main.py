@@ -61,6 +61,13 @@ class GaussianNaiveBayes:
             prior = self.stats[cls]["prior"]
             likelihood = self.gaussian(x_test, mean, var)
             posteriors[cls] = likelihood * prior
+        
+        # Normalize posteriors so they sum to 1
+        total = sum(posteriors.values())
+        if total > 0:
+            for cls in self.classes:
+                posteriors[cls] /= total
+        
         predicted_class = max(posteriors, key=posteriors.get)
         return predicted_class, posteriors
 
@@ -151,3 +158,15 @@ plt.legend()
 plt.savefig("plot.png", dpi=300, bbox_inches='tight')
 
 # plt.show()
+
+# Verify that posteriors sum to 1 for sample x values
+print("\n" + "="*80)
+print("POSTERIOR NORMALIZATION VERIFICATION:")
+print("(Checking that posteriors sum to 1.0 for sample x values)")
+print("-" * 80)
+sample_x_values = [0, 5, 10, 15, 20, 25, 30, 35, 40]
+for x in sample_x_values:
+    _, p = model.predict(x)
+    total = sum(p.values())
+    print(f"x={x:5.1f}  |  P(C1|x)={p[1]:.4f}  P(C2|x)={p[2]:.4f}  P(C3|x)={p[3]:.4f}  |  Sum={total:.6f}")
+print("="*80)
